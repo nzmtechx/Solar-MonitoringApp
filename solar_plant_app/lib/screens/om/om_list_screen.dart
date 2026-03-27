@@ -465,6 +465,7 @@ class _TicketCard extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final date = DateTime(dt.year, dt.month, dt.day);
     if (today == date) {
+      // ignore: unused_local_variable
       final h = dt.hour.toString().padLeft(2, '0');
       final m = dt.minute.toString().padLeft(2, '0');
       final ampm = dt.hour < 12 ? 'AM' : 'PM';
