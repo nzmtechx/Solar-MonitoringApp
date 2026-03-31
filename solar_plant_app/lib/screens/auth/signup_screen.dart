@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:solar_plant_app/services/auth_services.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../widgets/app_button.dart';
@@ -39,6 +40,14 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   }
 
   void _signup() async {
+    if (_nameController.text.isEmpty ||
+        _emailController.text.isEmpty ||
+        _passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill in all fields')),
+      );
+      return;
+    }
     if (_selectedRole == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please select a role')),
@@ -51,10 +60,29 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       );
       return;
     }
+
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() => _isLoading = false);
-    if (mounted) context.go('/dashboard');
+
+    try {
+      final authService = ref.read(authServiceProvider);
+      final credential = await authService.signUp(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      await credential?.user?.updateDisplayName(_nameController.text.trim());
+      if (mounted) context.go('/dashboard');
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -68,25 +96,18 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Back Button
               IconButton(
                 onPressed: () => context.pop(),
                 icon: const Icon(Icons.arrow_back_ios),
                 padding: EdgeInsets.zero,
               ),
-
               const SizedBox(height: 16),
-
-              Text('Create Account', style: AppTextStyles.headingLarge(context)),
+              Text('Create Account',
+                  style: AppTextStyles.headingLarge(context)),
               const SizedBox(height: 6),
-              Text(
-                'Fill in the details to get started',
-                style: AppTextStyles.bodyMedium(context),
-              ),
-
+              Text('Fill in the details to get started',
+                  style: AppTextStyles.bodyMedium(context)),
               const SizedBox(height: 32),
-
-              // Full Name
               Text('Full Name', style: AppTextStyles.labelText(context)),
               const SizedBox(height: 8),
               TextField(
@@ -94,56 +115,41 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 decoration: InputDecoration(
                   hintText: 'John Doe',
                   hintStyle: AppTextStyles.bodyMedium(context),
-                  prefixIcon: Icon(
-                    Icons.person_outlined,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
+                  prefixIcon: Icon(Icons.person_outlined,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary),
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Role Dropdown
               Text('Role', style: AppTextStyles.labelText(context)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 value: _selectedRole,
-                hint: Text(
-                  'Select your role',
-                  style: AppTextStyles.bodyMedium(context),
-                ),
+                hint: Text('Select your role',
+                    style: AppTextStyles.bodyMedium(context)),
                 decoration: InputDecoration(
-                  prefixIcon: Icon(
-                    Icons.badge_outlined,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
+                  prefixIcon: Icon(Icons.badge_outlined,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary),
                 ),
-                dropdownColor: isDark
-                    ? AppColors.darkCardBg
-                    : AppColors.lightCardBg,
+                dropdownColor:
+                    isDark ? AppColors.darkCardBg : AppColors.lightCardBg,
                 items: _roles.map((role) {
                   return DropdownMenuItem(
                     value: role,
-                    child: Text(
-                      role,
-                      style: AppTextStyles.bodyMedium(context).copyWith(
-                        color: isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.lightTextPrimary,
-                      ),
-                    ),
+                    child: Text(role,
+                        style: AppTextStyles.bodyMedium(context).copyWith(
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.lightTextPrimary,
+                        )),
                   );
                 }).toList(),
                 onChanged: (value) => setState(() => _selectedRole = value),
               ),
-
               const SizedBox(height: 20),
-
-              // Email
               Text('Email', style: AppTextStyles.labelText(context)),
               const SizedBox(height: 8),
               TextField(
@@ -152,18 +158,13 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 decoration: InputDecoration(
                   hintText: 'example@email.com',
                   hintStyle: AppTextStyles.bodyMedium(context),
-                  prefixIcon: Icon(
-                    Icons.email_outlined,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
+                  prefixIcon: Icon(Icons.email_outlined,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary),
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Password
               Text('Password', style: AppTextStyles.labelText(context)),
               const SizedBox(height: 8),
               TextField(
@@ -172,12 +173,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 decoration: InputDecoration(
                   hintText: '••••••••',
                   hintStyle: AppTextStyles.bodyMedium(context),
-                  prefixIcon: Icon(
-                    Icons.lock_outlined,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
+                  prefixIcon: Icon(Icons.lock_outlined,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
@@ -192,11 +191,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Confirm Password
-              Text('Confirm Password', style: AppTextStyles.labelText(context)),
+              Text('Confirm Password',
+                  style: AppTextStyles.labelText(context)),
               const SizedBox(height: 8),
               TextField(
                 controller: _confirmPasswordController,
@@ -204,12 +201,10 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 decoration: InputDecoration(
                   hintText: '••••••••',
                   hintStyle: AppTextStyles.bodyMedium(context),
-                  prefixIcon: Icon(
-                    Icons.lock_outlined,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
+                  prefixIcon: Icon(Icons.lock_outlined,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscureConfirm
@@ -224,36 +219,26 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 32),
-
-              // Signup Button
               AppButton(
                 text: 'Create Account',
                 onPressed: _signup,
                 isLoading: _isLoading,
                 width: double.infinity,
               ),
-
               const SizedBox(height: 20),
-
-              // Go to Login
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    'Already have an account? ',
-                    style: AppTextStyles.bodySmall(context),
-                  ),
+                  Text('Already have an account? ',
+                      style: AppTextStyles.bodySmall(context)),
                   GestureDetector(
                     onTap: () => context.pop(),
-                    child: Text(
-                      'Sign In',
-                      style: AppTextStyles.bodySmall(context).copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: Text('Sign In',
+                        style: AppTextStyles.bodySmall(context).copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        )),
                   ),
                 ],
               ),

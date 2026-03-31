@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "910930843959",
+    "project_id": "solar-plant-app",
+    "storage_bucket": "solar-plant-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:910930843959:android:103addcdc64e75150162b2",
+        "android_client_info": {
+          "package_name": "com.example.solar"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyA2cj8RVmQQNjAU6eBNJsvmdwSt6cszY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:910930843959:android:0fdbf89c3ec867310162b2",
+        "android_client_info": {
+          "package_name": "com.example.solar_plant_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyA2cj8RVmQQNjAU6eBNJsvmdwSt6cszY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

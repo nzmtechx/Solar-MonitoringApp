@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:solar_plant_app/services/auth_services.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../widgets/app_button.dart';
@@ -26,11 +27,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _login() async {
- 
+    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill in all fields')),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() => _isLoading = false);
-    if (mounted) context.go('/dashboard');
+
+    try {
+      final authService = ref.read(authServiceProvider);
+      await authService.signIn(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      if (mounted) context.go('/dashboard');
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -45,8 +69,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 24),
-
-              // Logo
               Center(
                 child: Column(
                   children: [
@@ -64,22 +86,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
-                      'Welcome Back',
-                      style: AppTextStyles.headingLarge(context),
-                    ),
+                    Text('Welcome Back',
+                        style: AppTextStyles.headingLarge(context)),
                     const SizedBox(height: 6),
-                    Text(
-                      'Sign in to your account',
-                      style: AppTextStyles.bodyMedium(context),
-                    ),
+                    Text('Sign in to your account',
+                        style: AppTextStyles.bodyMedium(context)),
                   ],
                 ),
               ),
-
               const SizedBox(height: 40),
-
-              // Email
               Text('Email', style: AppTextStyles.labelText(context)),
               const SizedBox(height: 8),
               TextField(
@@ -88,18 +103,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 decoration: InputDecoration(
                   hintText: 'example@email.com',
                   hintStyle: AppTextStyles.bodyMedium(context),
-                  prefixIcon: Icon(
-                    Icons.email_outlined,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
+                  prefixIcon: Icon(Icons.email_outlined,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary),
                 ),
               ),
-
               const SizedBox(height: 20),
-
-              // Password
               Text('Password', style: AppTextStyles.labelText(context)),
               const SizedBox(height: 8),
               TextField(
@@ -108,12 +118,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 decoration: InputDecoration(
                   hintText: '••••••••',
                   hintStyle: AppTextStyles.bodyMedium(context),
-                  prefixIcon: Icon(
-                    Icons.lock_outlined,
-                    color: isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary,
-                  ),
+                  prefixIcon: Icon(Icons.lock_outlined,
+                      color: isDark
+                          ? AppColors.darkTextSecondary
+                          : AppColors.lightTextSecondary),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
@@ -128,62 +136,43 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 8),
-
-              // Forgot Password
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => context.push('/forgot-password'),
-                  child: Text(
-                    'Forgot Password?',
-                    style: AppTextStyles.bodySmall(context)
-                        .copyWith(color: AppColors.primary),
-                  ),
+                  child: Text('Forgot Password?',
+                      style: AppTextStyles.bodySmall(context)
+                          .copyWith(color: AppColors.primary)),
                 ),
               ),
-
               const SizedBox(height: 24),
-
-              // Login Button
               AppButton(
                 text: 'Sign In',
                 onPressed: _login,
                 isLoading: _isLoading,
                 width: double.infinity,
               ),
-
               const SizedBox(height: 20),
-
-              // Go to Signup
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    "Don't have an account? ",
-                    style: AppTextStyles.bodySmall(context),
-                  ),
+                  Text("Don't have an account? ",
+                      style: AppTextStyles.bodySmall(context)),
                   GestureDetector(
                     onTap: () => context.push('/signup'),
-                    child: Text(
-                      'Sign Up',
-                      style: AppTextStyles.bodySmall(context).copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child: Text('Sign Up',
+                        style: AppTextStyles.bodySmall(context).copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        )),
                   ),
                 ],
               ),
-
               const SizedBox(height: 24),
-
               Center(
-                child: Text(
-                  'Solar Plant Monitoring v1.0',
-                  style: AppTextStyles.caption(context),
-                ),
+                child: Text('Solar Plant Monitoring v1.0',
+                    style: AppTextStyles.caption(context)),
               ),
             ],
           ),
