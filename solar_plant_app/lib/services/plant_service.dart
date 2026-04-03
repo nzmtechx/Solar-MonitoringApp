@@ -2,6 +2,34 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// ─── Hourly Entry Model ────────────────────────────────────────────
+class HourlyEntry {
+  final String time;
+  final double mw;
+  final double mwh;
+  final double kv;
+  final double poa;
+
+  const HourlyEntry({
+    required this.time,
+    required this.mw,
+    required this.mwh,
+    required this.kv,
+    required this.poa,
+  });
+
+  factory HourlyEntry.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return HourlyEntry(
+      time: data['time']?.toString() ?? '',
+      mw: (data['mw'] as num?)?.toDouble() ?? 0.0,
+      mwh: (data['mwh'] as num?)?.toDouble() ?? 0.0,
+      kv: (data['kv'] as num?)?.toDouble() ?? 0.0,
+      poa: (data['poa'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
+
 // ─── Plant Model ───────────────────────────────────────────────────
 class PlantModel {
   final String id;
@@ -122,8 +150,30 @@ class PlantService {
   }
 
   // Update plant
+//   Future<void> updatePlant(String plantId, Map<String, dynamic> data) async {
+//     await _db.collection('plants').doc(plantId).update(data);
+//   }
+// }
+
+// Update plant
   Future<void> updatePlant(String plantId, Map<String, dynamic> data) async {
     await _db.collection('plants').doc(plantId).update(data);
+  }
+
+  // Hourly data stream
+  Stream<List<HourlyEntry>> getHourlyStream(String plantId) {
+    return _db
+        .collection('plants')
+        .doc(plantId)
+        .collection('hourly_data')
+        .orderBy(FieldPath.documentId)
+        .snapshots()
+        .map((snapshot) {
+          debugPrint('✅ Hourly fetched: ${snapshot.docs.length}');
+          return snapshot.docs
+              .map((doc) => HourlyEntry.fromFirestore(doc))
+              .toList();
+        });
   }
 }
 
@@ -139,6 +189,15 @@ final plantStreamProvider =
   return ref.watch(plantServiceProvider).getPlantStream(plantId);
 });
 
+// final summaryStreamProvider = StreamProvider<SummaryModel>((ref) {
+//   return ref.watch(plantServiceProvider).getSummaryStream();
+// });
+
 final summaryStreamProvider = StreamProvider<SummaryModel>((ref) {
   return ref.watch(plantServiceProvider).getSummaryStream();
+});
+
+final hourlyStreamProvider =
+    StreamProvider.family<List<HourlyEntry>, String>((ref, plantId) {
+  return ref.watch(plantServiceProvider).getHourlyStream(plantId);
 });

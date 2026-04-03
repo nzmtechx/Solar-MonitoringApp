@@ -31,7 +31,9 @@ final isLoggedIn = authState.when(
 
       if (!isLoggedIn && !isAuthRoute) return '/login';
       if (isLoggedIn && isAuthRoute && 
-          state.matchedLocation != '/splash') return '/dashboard';
+          state.matchedLocation != '/splash') {
+        return '/dashboard';
+      }
       return null;
     },
     routes: [
