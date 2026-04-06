@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -53,91 +54,61 @@ class OmTicket {
 }
 
 // ─── Provider ──────────────────────────────────────────────────────
-final omTicketsProvider =
-    StateNotifierProvider<OmTicketsNotifier, List<OmTicket>>((ref) {
-  return OmTicketsNotifier();
+// final omTicketsProvider =
+//     StateNotifierProvider<OmTicketsNotifier, List<OmTicket>>((ref) {
+//   return OmTicketsNotifier();
+// });
+
+// class OmTicketsNotifier extends StateNotifier<List<OmTicket>> {
+//   OmTicketsNotifier() : super(_mockTickets);
+
+//   void addTicket(OmTicket ticket) {
+//     state = [ticket, ...state];
+//   }
+
+//   void toggleStatus(String id) {
+//     state = state.map((t) {
+//       if (t.id == id) {
+//         return t.copyWith(
+//           status: t.status == TicketStatus.open
+//               ? TicketStatus.resolved
+//               : TicketStatus.open,
+//         );
+//       }
+//       return t;
+//     }).toList();
+//   }
+// }
+
+// ─── Firestore Provider ────────────────────────────────────────────
+final omTicketsProvider = StreamProvider<List<OmTicket>>((ref) {
+  return FirebaseFirestore.instance
+      .collection('om_tickets')
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((snap) => snap.docs.map((doc) {
+            final data = doc.data();
+            return OmTicket(
+              id: doc.id,
+              title: data['title'] ?? '',
+              description: data['description'] ?? '',
+              location: data['location'] ?? '',
+              permitNumber: data['permitNumber'] ?? '',
+              actionTaken: data['actionTaken'] ?? '',
+              type: TicketType.values.firstWhere(
+                (t) => t.name == data['type'],
+                orElse: () => TicketType.general,
+              ),
+              status: TicketStatus.values.firstWhere(
+                (s) => s.name == data['status'],
+                orElse: () => TicketStatus.open,
+              ),
+              plant: data['plant'] ?? '',
+              plantColor: Color(int.parse(data['plantColorHex'].toString())),
+              createdAt: (data['createdAt'] as Timestamp).toDate(),
+            );
+          }).toList());
 });
-
-class OmTicketsNotifier extends StateNotifier<List<OmTicket>> {
-  OmTicketsNotifier() : super(_mockTickets);
-
-  void addTicket(OmTicket ticket) {
-    state = [ticket, ...state];
-  }
-
-  void toggleStatus(String id) {
-    state = state.map((t) {
-      if (t.id == id) {
-        return t.copyWith(
-          status: t.status == TicketStatus.open
-              ? TicketStatus.resolved
-              : TicketStatus.open,
-        );
-      }
-      return t;
-    }).toList();
-  }
-}
-
-final _mockTickets = [
-  OmTicket(
-    id: 'TKT-2024',
-    title: 'Overcurrent Alarm — Inverter 3',
-    description:
-        'Overcurrent protection triggered on inverter 3. Unit tripped automatically. Visual inspection done, pending part replacement.',
-    location: 'Inverter Room 3',
-    permitNumber: 'PTW-2024-089',
-    actionTaken: 'Visual inspection done, pending part replacement.',
-    type: TicketType.cm,
-    status: TicketStatus.open,
-    plant: 'HNDS',
-    plantColor: AppColors.hnds,
-    createdAt: DateTime(2026, 3, 25, 8, 42),
-  ),
-  OmTicket(
-    id: 'TKT-2023',
-    title: 'Faulty PCB Card — String 7',
-    description:
-        'PCB card on string combiner 7 replaced. System restored to normal operation.',
-    location: 'String Combiner Box 7',
-    permitNumber: 'PTW-2024-088',
-    actionTaken: 'PCB card replaced. Post-maintenance reading confirmed stable.',
-    type: TicketType.cm,
-    status: TicketStatus.resolved,
-    plant: 'Meridian',
-    plantColor: AppColors.meridian,
-    createdAt: DateTime(2026, 3, 25, 7, 15),
-  ),
-  OmTicket(
-    id: 'TKT-2022',
-    title: 'Monthly Panel Cleaning',
-    description:
-        'Scheduled cleaning of all PV modules completed. Dust accumulation was high.',
-    location: 'All Arrays',
-    permitNumber: 'PTW-2024-087',
-    actionTaken: 'All panels cleaned. Efficiency improvement expected.',
-    type: TicketType.pm,
-    status: TicketStatus.resolved,
-    plant: 'Helios',
-    plantColor: AppColors.helios,
-    createdAt: DateTime(2026, 3, 25, 6, 0),
-  ),
-  OmTicket(
-    id: 'TKT-2021',
-    title: 'Communication Loss — SCADA',
-    description:
-        'Temporary SCADA communication loss due to network switch failure.',
-    location: 'Control Room',
-    permitNumber: 'PTW-2024-086',
-    actionTaken: 'Switch replaced and data sync restored.',
-    type: TicketType.general,
-    status: TicketStatus.resolved,
-    plant: 'Helios',
-    plantColor: AppColors.helios,
-    createdAt: DateTime(2026, 3, 24, 14, 30),
-  ),
-];
-
 // ─── Filter Options ────────────────────────────────────────────────
 enum OmFilter { all, cm, pm, general, open, resolved }
 
@@ -172,15 +143,7 @@ class _OmListScreenState extends ConsumerState<OmListScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tickets = ref.watch(omTicketsProvider);
-    final filtered = _applyFilter(tickets);
-
-    // Group by date
-    final Map<String, List<OmTicket>> grouped = {};
-    for (final t in filtered) {
-      final key = _dateLabel(t.createdAt);
-      grouped.putIfAbsent(key, () => []).add(t);
-    }
+    final ticketsAsync = ref.watch(omTicketsProvider);
 
     return Scaffold(
       backgroundColor:
@@ -252,43 +215,91 @@ class _OmListScreenState extends ConsumerState<OmListScreen> {
             const SizedBox(height: 14),
 
             // ── Ticket List ──────────────────────────────────────
+            // Expanded(
+            //   child: filtered.isEmpty
+            //       ? Center(
+            //           child: Text('No tickets found',
+            //               style: AppTextStyles.bodyMedium(context)),
+            //         )
+            //       : ListView(
+            //           padding: const EdgeInsets.symmetric(horizontal: 16),
+            //           children: grouped.entries.map((entry) {
+            //             return Column(
+            //               crossAxisAlignment: CrossAxisAlignment.start,
+            //               children: [
+            //                 Padding(
+            //                   padding:
+            //                       const EdgeInsets.only(bottom: 8, top: 4),
+            //                   child: Text(
+            //                     entry.key,
+            //                     style: AppTextStyles.labelText(context),
+            //                   ),
+            //                 ),
+            //                 ...entry.value.map(
+            //                   (ticket) => Padding(
+            //                     padding: const EdgeInsets.only(bottom: 10),
+            //                     child: _TicketCard(
+            //                       ticket: ticket,
+            //                       isDark: isDark,
+            //                       onToggle: () => ref
+            //                           .read(omTicketsProvider.notifier)
+            //                           .toggleStatus(ticket.id),
+            //                     ),
+            //                   ),
+            //                 ),
+            //               ],
+            //             );
+            //           }).toList(),
+            //         ),
+            // ),
+
             Expanded(
-              child: filtered.isEmpty
-                  ? Center(
-                      child: Text('No tickets found',
-                          style: AppTextStyles.bodyMedium(context)),
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: grouped.entries.map((entry) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding:
-                                  const EdgeInsets.only(bottom: 8, top: 4),
-                              child: Text(
-                                entry.key,
-                                style: AppTextStyles.labelText(context),
-                              ),
-                            ),
-                            ...entry.value.map(
-                              (ticket) => Padding(
-                                padding: const EdgeInsets.only(bottom: 10),
-                                child: _TicketCard(
-                                  ticket: ticket,
-                                  isDark: isDark,
-                                  onToggle: () => ref
-                                      .read(omTicketsProvider.notifier)
-                                      .toggleStatus(ticket.id),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      }).toList(),
+  child: ticketsAsync.when(
+    loading: () => const Center(
+      child: CircularProgressIndicator(color: AppColors.primary),
+    ),
+    error: (e, _) => Center(child: Text('Error: $e')),
+    data: (tickets) {
+      final filtered = _applyFilter(tickets);
+      final Map<String, List<OmTicket>> grouped = {};
+      for (final t in filtered) {
+        final key = _dateLabel(t.createdAt);
+        grouped.putIfAbsent(key, () => []).add(t);
+      }
+      return filtered.isEmpty
+          ? Center(
+              child: Text('No tickets found',
+                  style: AppTextStyles.bodyMedium(context)),
+            )
+          : ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: grouped.entries.map((entry) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8, top: 4),
+                      child: Text(entry.key,
+                          style: AppTextStyles.labelText(context)),
                     ),
-            ),
+                    ...entry.value.map(
+                      (ticket) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _TicketCard(
+                          ticket: ticket,
+                          isDark: isDark,
+                          onToggle: () => toggleTicketStatus(
+                              ticket.id, ticket.status),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }).toList(),
+            );
+    },
+  ),
+),
           ],
         ),
       ),
@@ -325,6 +336,16 @@ class _OmListScreenState extends ConsumerState<OmListScreen> {
   }
 }
 
+Future<void> toggleTicketStatus(String docId, TicketStatus current) async {
+  final newStatus = current == TicketStatus.open
+      ? TicketStatus.resolved
+      : TicketStatus.open;
+  await FirebaseFirestore.instance
+      .collection('om_tickets')
+      .doc(docId)
+      .update({'status': newStatus.name});
+}
+
 // ─── New Ticket Button ─────────────────────────────────────────────
 class _NewTicketButton extends ConsumerWidget {
   final bool isDark;
@@ -338,8 +359,23 @@ class _NewTicketButton extends ConsumerWidget {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (_) => CreateTicketSheet(
-          onSubmit: (ticket) =>
-              ref.read(omTicketsProvider.notifier).addTicket(ticket),
+          // onSubmit: (ticket) =>
+          //     ref.read(omTicketsProvider.notifier).addTicket(ticket),
+          // onSubmit mein:
+onSubmit: (ticket) async {
+  await FirebaseFirestore.instance.collection('om_tickets').add({
+    'title': ticket.title,
+    'description': ticket.description,
+    'location': ticket.location,
+    'permitNumber': ticket.permitNumber,
+    'actionTaken': ticket.actionTaken,
+    'type': ticket.type.name,
+    'status': ticket.status.name,
+    'plant': ticket.plant,
+    'plantColorHex': ticket.plantColor.value.toString(),
+    'createdAt': FieldValue.serverTimestamp(),
+  });
+},
         ),
       ),
       child: Container(

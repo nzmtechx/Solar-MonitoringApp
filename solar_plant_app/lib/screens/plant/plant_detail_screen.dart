@@ -1,5 +1,4 @@
-// lib/screens/plant/plant_detail_screen.dart
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,84 +55,55 @@ class PlantDetail {
   }
 }
 
-// ─── Mock Data ─────────────────────────────────────────────────────
-final Map<String, PlantDetail> mockPlantDetails = {
-  'helios': PlantDetail(
-    id: 'helios',
-    name: 'Helios',
-    color: AppColors.helios,
-    hasFault: false,
-    dailyMWh: 19.2,
-    peakMW: 21.4,
-    totalPOA: 5820,
-    voltage: 132,
-    hourly: const [
-      HourlyEntry(time: '06:00', mw: 2.1,  mwh: 2.1,  kv: 132, poa: 80),
-      HourlyEntry(time: '07:00', mw: 8.4,  mwh: 8.4,  kv: 132, poa: 320),
-      HourlyEntry(time: '08:00', mw: 14.2, mwh: 14.2, kv: 132, poa: 540),
-      HourlyEntry(time: '09:00', mw: 18.6, mwh: 18.6, kv: 132, poa: 710),
-      HourlyEntry(time: '10:00', mw: 21.4, mwh: 21.4, kv: 132, poa: 824),
-      HourlyEntry(time: '11:00', mw: 20.8, mwh: 20.8, kv: 132, poa: 800),
-      HourlyEntry(time: '12:00', mw: 19.2, mwh: 19.2, kv: 132, poa: 740),
-      HourlyEntry(time: '13:00', mw: 17.4, mwh: 17.4, kv: 132, poa: 670),
-      HourlyEntry(time: '14:00', mw: 14.8, mwh: 14.8, kv: 132, poa: 560),
-      HourlyEntry(time: '15:00', mw: 10.2, mwh: 10.2, kv: 132, poa: 390),
-      HourlyEntry(time: '16:00', mw: 5.6,  mwh: 5.6,  kv: 132, poa: 210),
-      HourlyEntry(time: '17:00', mw: 2.1,  mwh: 2.1,  kv: 132, poa: 80),
-      HourlyEntry(time: '18:00', mw: 0.0,  mwh: 0.0,  kv: 132, poa: 0),
-    ],
-  ),
-  'meridian': PlantDetail(
-    id: 'meridian',
-    name: 'Meridian',
-    color: AppColors.meridian,
-    hasFault: true,
-    dailyMWh: 15.8,
-    peakMW: 18.2,
-    totalPOA: 5640,
-    voltage: 132,
-    hourly: const [
-      HourlyEntry(time: '06:00', mw: 1.8,  mwh: 1.8,  kv: 132, poa: 75),
-      HourlyEntry(time: '07:00', mw: 7.2,  mwh: 7.2,  kv: 132, poa: 310),
-      HourlyEntry(time: '08:00', mw: 12.4, mwh: 12.4, kv: 132, poa: 520),
-      HourlyEntry(time: '09:00', mw: 16.0, mwh: 16.0, kv: 132, poa: 690),
-      HourlyEntry(time: '10:00', mw: 18.2, mwh: 18.2, kv: 132, poa: 810),
-      HourlyEntry(time: '11:00', mw: 0.0,  mwh: 0.0,  kv: 132, poa: 790),
-      HourlyEntry(time: '12:00', mw: 14.6, mwh: 14.6, kv: 132, poa: 720),
-      HourlyEntry(time: '13:00', mw: 13.2, mwh: 13.2, kv: 132, poa: 650),
-      HourlyEntry(time: '14:00', mw: 11.4, mwh: 11.4, kv: 132, poa: 540),
-      HourlyEntry(time: '15:00', mw: 8.0,  mwh: 8.0,  kv: 132, poa: 370),
-      HourlyEntry(time: '16:00', mw: 4.2,  mwh: 4.2,  kv: 132, poa: 190),
-      HourlyEntry(time: '17:00', mw: 1.6,  mwh: 1.6,  kv: 132, poa: 70),
-      HourlyEntry(time: '18:00', mw: 0.0,  mwh: 0.0,  kv: 132, poa: 0),
-    ],
-  ),
-  'hnds': PlantDetail(
-    id: 'hnds',
-    name: 'HNDS',
-    color: AppColors.hnds,
-    hasFault: false,
-    dailyMWh: 13.6,
-    peakMW: 16.8,
-    totalPOA: 5500,
-    voltage: 132,
-    hourly: const [
-      HourlyEntry(time: '06:00', mw: 1.4,  mwh: 1.4,  kv: 132, poa: 70),
-      HourlyEntry(time: '07:00', mw: 6.0,  mwh: 6.0,  kv: 132, poa: 295),
-      HourlyEntry(time: '08:00', mw: 11.2, mwh: 11.2, kv: 132, poa: 510),
-      HourlyEntry(time: '09:00', mw: 14.8, mwh: 14.8, kv: 132, poa: 680),
-      HourlyEntry(time: '10:00', mw: 16.8, mwh: 16.8, kv: 132, poa: 800),
-      HourlyEntry(time: '11:00', mw: 16.2, mwh: 16.2, kv: 132, poa: 780),
-      HourlyEntry(time: '12:00', mw: 14.4, mwh: 14.4, kv: 132, poa: 710),
-      HourlyEntry(time: '13:00', mw: 12.6, mwh: 12.6, kv: 132, poa: 640),
-      HourlyEntry(time: '14:00', mw: 10.2, mwh: 10.2, kv: 132, poa: 520),
-      HourlyEntry(time: '15:00', mw: 7.0,  mwh: 7.0,  kv: 132, poa: 360),
-      HourlyEntry(time: '16:00', mw: 3.6,  mwh: 3.6,  kv: 132, poa: 180),
-      HourlyEntry(time: '17:00', mw: 1.2,  mwh: 1.2,  kv: 132, poa: 65),
-      HourlyEntry(time: '18:00', mw: 0.0,  mwh: 0.0,  kv: 132, poa: 0),
-    ],
-  ),
-};
+final plantDetailProvider =
+    StreamProvider.family<PlantDetail, String>((ref, plantId) {
+  final db = FirebaseFirestore.instance;
+  final today = DateTime.now();
+  final dateStr =
+      '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
+
+  return db
+      .collection('plants')
+      .doc(plantId)
+      .snapshots()
+      .asyncMap((plantSnap) async {
+    // Plant exist nahi karta to error throw karo
+    if (!plantSnap.exists) throw Exception('Plant not found');
+
+    final data = plantSnap.data()!;
+
+    // Hourly data fetch karo
+    final hourlySnap = await db
+        .collection('plants')
+        .doc(plantId)
+        .collection('hourly_data')  // ← subcollection
+        .orderBy('time')
+        .get();
+
+    final hourly = hourlySnap.docs.map((d) {
+      final h = d.data();
+      return HourlyEntry(
+        time: h['time'] ?? '',
+        mw: (h['mw'] ?? 0).toDouble(),
+        mwh: (h['mwh'] ?? 0).toDouble(),
+        kv: (h['kv'] ?? 132).toDouble(),
+        poa: (h['poa'] ?? 0).toDouble(),
+      );
+    }).toList();
+
+    return PlantDetail(
+      id: plantId,
+      name: data['name'] ?? '',
+      color: Color(int.tryParse(data['colorHex'].toString()) ?? 0xFF4CAF50),
+      hasFault: data['hasFault'] ?? false,
+      dailyMWh: (data['dailyMWh'] ?? 0).toDouble(),
+      peakMW: (data['peakMW'] ?? 0).toDouble(),
+      totalPOA: (data['totalPOA'] ?? 0).toDouble(),
+      voltage: (data['voltage'] ?? 132).toDouble(),
+      hourly: hourly,
+    );
+  });
+});
 
 // ─── Tab Options ───────────────────────────────────────────────────
 enum PlantTab { today, week, month }
@@ -147,62 +117,135 @@ class PlantDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<PlantDetailScreen> createState() => _PlantDetailScreenState();
 }
 
+// class _PlantDetailScreenState extends ConsumerState<PlantDetailScreen> {
+//   PlantTab _selectedTab = PlantTab.today;
+//   //PlantDetail get plant => mockPlantDetails[widget.plantId] ?? mockPlantDetails['helios']!;
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final isDark = Theme.of(context).brightness == Brightness.dark;
+//     //final plant = mockPlantDetails[widget.plantId] ?? mockPlantDetails['helios']!;
+
+//     return Scaffold(
+//       backgroundColor:
+//           isDark ? AppColors.darkBackground : AppColors.lightBackground,
+//       body: SafeArea(
+//         child: Column(
+//           children: [
+//             // ── Top Bar ─────────────────────────────────────────
+//             _TopBar(plant: plant, isDark: isDark),
+
+//             Expanded(
+//               child: SingleChildScrollView(
+//                 padding: const EdgeInsets.symmetric(
+//                     horizontal: 16, vertical: 16),
+//                 child: Column(
+//                   crossAxisAlignment: CrossAxisAlignment.start,
+//                   children: [
+//                     // ── Tabs ──────────────────────────────────
+//                     _TabRow(
+//                       selected: _selectedTab,
+//                       onSelect: (t) => setState(() => _selectedTab = t),
+//                     ),
+//                     const SizedBox(height: 16),
+
+//                     // ── Stats Grid ────────────────────────────
+//                     _StatsGrid(plant: plant, isDark: isDark),
+//                     const SizedBox(height: 16),
+
+//                     // ── Chart ─────────────────────────────────
+//                     _ChartCard(plant: plant, isDark: isDark),
+//                     const SizedBox(height: 16),
+
+//                     // ── Min / Max / Avg ───────────────────────
+//                     _MinMaxAvgRow(plant: plant, isDark: isDark),
+//                     const SizedBox(height: 16),
+
+//                     // ── Hourly Table ──────────────────────────
+//                     _HourlyTable(plant: plant, isDark: isDark),
+//                   ],
+//                 ),
+//               ),
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
+
+// NAYI ✅
 class _PlantDetailScreenState extends ConsumerState<PlantDetailScreen> {
   PlantTab _selectedTab = PlantTab.today;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final plant = mockPlantDetails[widget.plantId] ?? mockPlantDetails['helios']!;
+    // Firestore se data aa raha hai
+    final plantAsync = ref.watch(plantDetailProvider(widget.plantId));
 
     return Scaffold(
       backgroundColor:
           isDark ? AppColors.darkBackground : AppColors.lightBackground,
       body: SafeArea(
-        child: Column(
-          children: [
-            // ── Top Bar ─────────────────────────────────────────
-            _TopBar(plant: plant, isDark: isDark),
-
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ── Tabs ──────────────────────────────────
-                    _TabRow(
-                      selected: _selectedTab,
-                      onSelect: (t) => setState(() => _selectedTab = t),
-                    ),
-                    const SizedBox(height: 16),
-
-                    // ── Stats Grid ────────────────────────────
-                    _StatsGrid(plant: plant, isDark: isDark),
-                    const SizedBox(height: 16),
-
-                    // ── Chart ─────────────────────────────────
-                    _ChartCard(plant: plant, isDark: isDark),
-                    const SizedBox(height: 16),
-
-                    // ── Min / Max / Avg ───────────────────────
-                    _MinMaxAvgRow(plant: plant, isDark: isDark),
-                    const SizedBox(height: 16),
-
-                    // ── Hourly Table ──────────────────────────
-                    _HourlyTable(plant: plant, isDark: isDark),
-                  ],
+        child: plantAsync.when(
+          // Loading state
+          loading: () => const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          ),
+          // Error state
+          error: (e, _) => Center(
+            child: Text('Error: $e',
+                style: AppTextStyles.bodyMedium(context)),
+          ),
+          // Data aa gaya
+          data: (plant) => Column(
+            children: [
+              _TopBar(plant: plant, isDark: isDark),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _TabRow(
+                        selected: _selectedTab,
+                        onSelect: (t) =>
+                            setState(() => _selectedTab = t),
+                      ),
+                      const SizedBox(height: 16),
+                      _StatsGrid(plant: plant, isDark: isDark),
+                      const SizedBox(height: 16),
+                      // Hourly data hai to chart dikhao
+                      if (plant.hourly.isNotEmpty) ...[
+                        _ChartCard(plant: plant, isDark: isDark),
+                        const SizedBox(height: 16),
+                        _MinMaxAvgRow(plant: plant, isDark: isDark),
+                        const SizedBox(height: 16),
+                        _HourlyTable(plant: plant, isDark: isDark),
+                      ] else
+                        // Hourly data nahi hai
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(40),
+                            child: Text(
+                              'No hourly data for today yet',
+                              style: AppTextStyles.bodyMedium(context),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
 // ─── Top Bar ───────────────────────────────────────────────────────
 class _TopBar extends StatelessWidget {
   final PlantDetail plant;
