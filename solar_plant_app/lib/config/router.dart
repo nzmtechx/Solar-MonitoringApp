@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:solar_plant_app/screens/notifications/notifications_screen.dart';
+import 'package:solar_plant_app/screens/settings/privacy_policy_screen.dart';
 import 'package:solar_plant_app/services/auth_services.dart';
 import '../screens/auth/splash_screen.dart';
 import '../screens/auth/login_screen.dart';
@@ -83,6 +84,10 @@ final isLoggedIn = authState.when(
           GoRoute(
   path: '/notifications',
   builder: (context, state) => const NotificationsScreen(),
+),
+GoRoute(
+  path: '/privacy-policy',
+  builder: (context, state) => const PrivacyPolicyScreen(),
 ),
         ],
       ),

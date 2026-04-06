@@ -1,13 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:solar_plant_app/screens/om/om_add_screen.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 
-// ─── Models ────────────────────────────────────────────────────────
+//  Models 
 enum TicketType { cm, pm, general }
 enum TicketStatus { open, resolved }
 
@@ -53,34 +52,7 @@ class OmTicket {
       );
 }
 
-// ─── Provider ──────────────────────────────────────────────────────
-// final omTicketsProvider =
-//     StateNotifierProvider<OmTicketsNotifier, List<OmTicket>>((ref) {
-//   return OmTicketsNotifier();
-// });
-
-// class OmTicketsNotifier extends StateNotifier<List<OmTicket>> {
-//   OmTicketsNotifier() : super(_mockTickets);
-
-//   void addTicket(OmTicket ticket) {
-//     state = [ticket, ...state];
-//   }
-
-//   void toggleStatus(String id) {
-//     state = state.map((t) {
-//       if (t.id == id) {
-//         return t.copyWith(
-//           status: t.status == TicketStatus.open
-//               ? TicketStatus.resolved
-//               : TicketStatus.open,
-//         );
-//       }
-//       return t;
-//     }).toList();
-//   }
-// }
-
-// ─── Firestore Provider ────────────────────────────────────────────
+//  Firestore Provider 
 final omTicketsProvider = StreamProvider<List<OmTicket>>((ref) {
   return FirebaseFirestore.instance
       .collection('om_tickets')
@@ -109,10 +81,10 @@ final omTicketsProvider = StreamProvider<List<OmTicket>>((ref) {
             );
           }).toList());
 });
-// ─── Filter Options ────────────────────────────────────────────────
+//  Filter Options 
 enum OmFilter { all, cm, pm, general, open, resolved }
 
-// ─── Screen ────────────────────────────────────────────────────────
+//  Screen 
 class OmListScreen extends ConsumerStatefulWidget {
   const OmListScreen({super.key});
 
@@ -151,7 +123,7 @@ class _OmListScreenState extends ConsumerState<OmListScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // ── Header ──────────────────────────────────────────
+            //  Header 
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
               child: Row(
@@ -164,7 +136,7 @@ class _OmListScreenState extends ConsumerState<OmListScreen> {
               ),
             ),
 
-            // ── Filter Chips ─────────────────────────────────────
+            //  Filter Chips 
             SizedBox(
               height: 36,
               child: ListView(
@@ -213,45 +185,6 @@ class _OmListScreenState extends ConsumerState<OmListScreen> {
             ),
 
             const SizedBox(height: 14),
-
-            // ── Ticket List ──────────────────────────────────────
-            // Expanded(
-            //   child: filtered.isEmpty
-            //       ? Center(
-            //           child: Text('No tickets found',
-            //               style: AppTextStyles.bodyMedium(context)),
-            //         )
-            //       : ListView(
-            //           padding: const EdgeInsets.symmetric(horizontal: 16),
-            //           children: grouped.entries.map((entry) {
-            //             return Column(
-            //               crossAxisAlignment: CrossAxisAlignment.start,
-            //               children: [
-            //                 Padding(
-            //                   padding:
-            //                       const EdgeInsets.only(bottom: 8, top: 4),
-            //                   child: Text(
-            //                     entry.key,
-            //                     style: AppTextStyles.labelText(context),
-            //                   ),
-            //                 ),
-            //                 ...entry.value.map(
-            //                   (ticket) => Padding(
-            //                     padding: const EdgeInsets.only(bottom: 10),
-            //                     child: _TicketCard(
-            //                       ticket: ticket,
-            //                       isDark: isDark,
-            //                       onToggle: () => ref
-            //                           .read(omTicketsProvider.notifier)
-            //                           .toggleStatus(ticket.id),
-            //                     ),
-            //                   ),
-            //                 ),
-            //               ],
-            //             );
-            //           }).toList(),
-            //         ),
-            // ),
 
             Expanded(
   child: ticketsAsync.when(
@@ -346,7 +279,7 @@ Future<void> toggleTicketStatus(String docId, TicketStatus current) async {
       .update({'status': newStatus.name});
 }
 
-// ─── New Ticket Button ─────────────────────────────────────────────
+//  New Ticket Button 
 class _NewTicketButton extends ConsumerWidget {
   final bool isDark;
   const _NewTicketButton({required this.isDark});
@@ -359,9 +292,6 @@ class _NewTicketButton extends ConsumerWidget {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (_) => CreateTicketSheet(
-          // onSubmit: (ticket) =>
-          //     ref.read(omTicketsProvider.notifier).addTicket(ticket),
-          // onSubmit mein:
 onSubmit: (ticket) async {
   await FirebaseFirestore.instance.collection('om_tickets').add({
     'title': ticket.title,
@@ -403,7 +333,7 @@ onSubmit: (ticket) async {
   }
 }
 
-// ─── Ticket Card ───────────────────────────────────────────────────
+//  Ticket Card 
 class _TicketCard extends StatelessWidget {
   final OmTicket ticket;
   final bool isDark;

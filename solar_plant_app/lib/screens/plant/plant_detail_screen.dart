@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 
-// ─── Models ────────────────────────────────────────────────────────
+//  Models 
 class HourlyEntry {
   final String time;
   final double mw;
@@ -67,7 +67,8 @@ final plantDetailProvider =
       .doc(plantId)
       .snapshots()
       .asyncMap((plantSnap) async {
-    // Plant exist nahi karta to error throw karo
+
+    // Plant not exist then error
     if (!plantSnap.exists) throw Exception('Plant not found');
 
     final data = plantSnap.data()!;
@@ -76,7 +77,7 @@ final plantDetailProvider =
     final hourlySnap = await db
         .collection('plants')
         .doc(plantId)
-        .collection('hourly_data')  // ← subcollection
+        .collection('hourly_data')  
         .orderBy('time')
         .get();
 
@@ -105,10 +106,10 @@ final plantDetailProvider =
   });
 });
 
-// ─── Tab Options ───────────────────────────────────────────────────
+//  Tab Options 
 enum PlantTab { today, week, month }
 
-// ─── Screen ────────────────────────────────────────────────────────
+//  Screen 
 class PlantDetailScreen extends ConsumerStatefulWidget {
   final String plantId;
   const PlantDetailScreen({super.key, required this.plantId});
@@ -117,71 +118,14 @@ class PlantDetailScreen extends ConsumerStatefulWidget {
   ConsumerState<PlantDetailScreen> createState() => _PlantDetailScreenState();
 }
 
-// class _PlantDetailScreenState extends ConsumerState<PlantDetailScreen> {
-//   PlantTab _selectedTab = PlantTab.today;
-//   //PlantDetail get plant => mockPlantDetails[widget.plantId] ?? mockPlantDetails['helios']!;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final isDark = Theme.of(context).brightness == Brightness.dark;
-//     //final plant = mockPlantDetails[widget.plantId] ?? mockPlantDetails['helios']!;
-
-//     return Scaffold(
-//       backgroundColor:
-//           isDark ? AppColors.darkBackground : AppColors.lightBackground,
-//       body: SafeArea(
-//         child: Column(
-//           children: [
-//             // ── Top Bar ─────────────────────────────────────────
-//             _TopBar(plant: plant, isDark: isDark),
-
-//             Expanded(
-//               child: SingleChildScrollView(
-//                 padding: const EdgeInsets.symmetric(
-//                     horizontal: 16, vertical: 16),
-//                 child: Column(
-//                   crossAxisAlignment: CrossAxisAlignment.start,
-//                   children: [
-//                     // ── Tabs ──────────────────────────────────
-//                     _TabRow(
-//                       selected: _selectedTab,
-//                       onSelect: (t) => setState(() => _selectedTab = t),
-//                     ),
-//                     const SizedBox(height: 16),
-
-//                     // ── Stats Grid ────────────────────────────
-//                     _StatsGrid(plant: plant, isDark: isDark),
-//                     const SizedBox(height: 16),
-
-//                     // ── Chart ─────────────────────────────────
-//                     _ChartCard(plant: plant, isDark: isDark),
-//                     const SizedBox(height: 16),
-
-//                     // ── Min / Max / Avg ───────────────────────
-//                     _MinMaxAvgRow(plant: plant, isDark: isDark),
-//                     const SizedBox(height: 16),
-
-//                     // ── Hourly Table ──────────────────────────
-//                     _HourlyTable(plant: plant, isDark: isDark),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-// NAYI ✅
 class _PlantDetailScreenState extends ConsumerState<PlantDetailScreen> {
   PlantTab _selectedTab = PlantTab.today;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    // Firestore se data aa raha hai
+    // Data from Firestore 
+
     final plantAsync = ref.watch(plantDetailProvider(widget.plantId));
 
     return Scaffold(
@@ -198,7 +142,9 @@ class _PlantDetailScreenState extends ConsumerState<PlantDetailScreen> {
             child: Text('Error: $e',
                 style: AppTextStyles.bodyMedium(context)),
           ),
-          // Data aa gaya
+
+          // Data 
+
           data: (plant) => Column(
             children: [
               _TopBar(plant: plant, isDark: isDark),
@@ -217,7 +163,9 @@ class _PlantDetailScreenState extends ConsumerState<PlantDetailScreen> {
                       const SizedBox(height: 16),
                       _StatsGrid(plant: plant, isDark: isDark),
                       const SizedBox(height: 16),
-                      // Hourly data hai to chart dikhao
+
+                      // Hourly data chart
+
                       if (plant.hourly.isNotEmpty) ...[
                         _ChartCard(plant: plant, isDark: isDark),
                         const SizedBox(height: 16),
@@ -246,7 +194,7 @@ class _PlantDetailScreenState extends ConsumerState<PlantDetailScreen> {
     );
   }
 }
-// ─── Top Bar ───────────────────────────────────────────────────────
+//  Top Bar 
 class _TopBar extends StatelessWidget {
   final PlantDetail plant;
   final bool isDark;
@@ -324,7 +272,7 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-// ─── Tab Row ───────────────────────────────────────────────────────
+//  Tab Row 
 class _TabRow extends StatelessWidget {
   final PlantTab selected;
   final ValueChanged<PlantTab> onSelect;
@@ -382,7 +330,7 @@ class _TabRow extends StatelessWidget {
   }
 }
 
-// ─── Stats Grid ────────────────────────────────────────────────────
+//  Stats Grid 
 class _StatsGrid extends StatelessWidget {
   final PlantDetail plant;
   final bool isDark;
@@ -434,7 +382,7 @@ class _StatsGrid extends StatelessWidget {
   }
 }
 
-// ─── Chart Card ────────────────────────────────────────────────────
+//  Chart Card 
 class _ChartCard extends StatelessWidget {
   final PlantDetail plant;
   final bool isDark;
@@ -610,7 +558,7 @@ class _LegendDot extends StatelessWidget {
   }
 }
 
-// ─── Min / Max / Avg Row ───────────────────────────────────────────
+//  Min / Max / Avg Row 
 class _MinMaxAvgRow extends StatelessWidget {
   final PlantDetail plant;
   final bool isDark;
@@ -685,7 +633,7 @@ class _MiniStatCard extends StatelessWidget {
   }
 }
 
-// ─── Hourly Table ──────────────────────────────────────────────────
+//  Hourly Table 
 class _HourlyTable extends StatelessWidget {
   final PlantDetail plant;
   final bool isDark;

@@ -20,7 +20,7 @@ class NotificationsScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            // ── Header ──────────────────────────────────────────
+            //  Header 
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 14),
               child: Row(
@@ -58,7 +58,7 @@ class NotificationsScreen extends StatelessWidget {
               ),
             ),
 
-            // ── Stream ──────────────────────────────────────────
+            //  Stream 
             Expanded(
               child: StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance
@@ -164,7 +164,7 @@ class NotificationsScreen extends StatelessWidget {
                                   (notif) => Padding(
                                     padding: const EdgeInsets.only(
                                         bottom: 10),
-                                    // ✅ Reusable card use ho raha hai
+                                    // ✅ Reusable
                                     child: NotificationCard(
                                       notif: notif,
                                       isDark: isDark,
@@ -188,7 +188,7 @@ class NotificationsScreen extends StatelessWidget {
     );
   }
 
-  // ── Firestore Functions ──────────────────────────────────────────
+  //  Firestore Functions 
   void _markRead(String id) {
     FirebaseFirestore.instance
         .collection('notifications')
@@ -226,7 +226,7 @@ class NotificationsScreen extends StatelessWidget {
       ][m - 1];
 }
 
-// ─── Empty State ──────────────────────────────────────────────────
+//  Empty State 
 class _EmptyState extends StatelessWidget {
   final bool isDark;
   const _EmptyState({required this.isDark});

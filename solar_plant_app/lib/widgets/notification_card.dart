@@ -39,7 +39,7 @@ class NotificationCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Icon ──────────────────────────────────────────
+            //  Icon 
             Container(
               width: 40,
               height: 40,
@@ -55,7 +55,7 @@ class NotificationCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
 
-            // ── Content ───────────────────────────────────────
+            //  Content 
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

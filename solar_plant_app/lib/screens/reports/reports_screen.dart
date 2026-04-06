@@ -37,7 +37,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   final _pdfService = PdfService();
 
-  // ── Generate + Action ────────────────────────────────────────
+  //  Generate + Action 
   Future<void> _handleReport(String title, {bool share = false}) async {
     setState(() => _isGenerating = true);
 
@@ -146,7 +146,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // ── Header ────────────────────────────────────
+                //  Header 
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                   child: Text('Reports',
@@ -155,7 +155,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
                 const SizedBox(height: 16),
 
-                // ── Filters ───────────────────────────────────
+                //  Filters 
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
@@ -185,7 +185,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
                 const SizedBox(height: 20),
 
-                // ── Report List ───────────────────────────────
+                //  Report List 
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -224,7 +224,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               ],
             ),
 
-            // ── Loading overlay ───────────────────────────────
+            //  Loading overlay 
             if (_isGenerating)
               Container(
                 color: Colors.black.withOpacity(0.4),
@@ -251,7 +251,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 }
 
-// ─── Dropdown Filter ──────────────────────────────────────────────
+//  Dropdown Filter 
 class _DropdownFilter extends StatelessWidget {
   final String value;
   final List<String> items;
@@ -309,7 +309,7 @@ class _DropdownFilter extends StatelessWidget {
   }
 }
 
-// ─── Report Type Card ─────────────────────────────────────────────
+//  Report Type Card 
 class _ReportTypeCard extends StatelessWidget {
   final String title;
   final String subtitle;

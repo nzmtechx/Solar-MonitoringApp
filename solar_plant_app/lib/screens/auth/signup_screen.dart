@@ -68,6 +68,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       final credential = await authService.signUp(
         email: _emailController.text,
         password: _passwordController.text,
+        name: _nameController.text.trim(),   
+        role: _selectedRole ?? 'Admin', 
       );
       await credential?.user?.updateDisplayName(_nameController.text.trim());
       if (mounted) context.go('/dashboard');

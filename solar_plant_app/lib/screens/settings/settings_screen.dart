@@ -1,97 +1,85 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:solar_plant_app/models/user_setting_model.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../providers/theme_provider.dart';
+import '../../widgets/settings_tile.dart';
 
+//  Provider 
+final userSettingsProvider =
+    StreamProvider<UserSettingsModel>((ref) {
+  final user = FirebaseAuth.instance.currentUser;
+  if (user == null) {
+    return Stream.value(
+        UserSettingsModel.defaults(''));
+  }
+
+  return FirebaseFirestore.instance
+      .collection('users')
+      .doc(user.uid)
+      .snapshots()
+      .map((snap) {
+    if (!snap.exists) {
+      return UserSettingsModel.defaults(
+          user.email ?? '');
+    }
+    return UserSettingsModel.fromFirestore(snap);
+  });
+});
+
+//  Screen 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
     final themeMode = ref.watch(themeProvider);
+    final settingsAsync = ref.watch(userSettingsProvider);
 
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+  backgroundColor: isDark
+      ? AppColors.darkBackground
+      : AppColors.lightBackground,
+  body: SafeArea(
+    child: settingsAsync.when(
+      loading: () => const Center(
+        child: CircularProgressIndicator(
+            color: AppColors.primary),
+      ),
+      error: (e, _) => Center(
+        child: Text('Error: $e',
+            style: AppTextStyles.bodyMedium(context)),
+      ),
+      data: (settings) {
+        print('NAME: ${settings.name}');
+        print('ROLE: ${settings.role}');
+        print('EMAIL: ${settings.email}');
+
+        return ListView(  // ← return add kiya
+          padding: const EdgeInsets.symmetric(
+              horizontal: 20, vertical: 20),
           children: [
-            Text('Settings', style: AppTextStyles.headingLarge(context)),
-
+            Text('Settings',
+                style: AppTextStyles.headingLarge(context)),
             const SizedBox(height: 24),
 
-            // Profile Card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkCardBg : AppColors.lightCardBg,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color:
-                      isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                  width: 0.5,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.person,
-                      color: Colors.white,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Syeda Natalia',
-                          style: AppTextStyles.headingSmall(context),
-                        ),
-                        Text(
-                          'Admin',
-                          style: AppTextStyles.bodySmall(context).copyWith(
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        Text(
-                          'syedanatalia786@gmail.com',
-                          style: AppTextStyles.caption(context),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {},
-                    icon: Icon(
-                      Icons.edit_outlined,
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
-                    ),
-                  ),
-                ],
-              ),
+            _ProfileCard(
+              settings: settings,
+              isDark: isDark,
+              onEdit: () =>
+                  _showEditProfileDialog(context, settings),
             ),
-
             const SizedBox(height: 24),
 
-            // Appearance Section
             _SectionTitle(title: 'Appearance', isDark: isDark),
             const SizedBox(height: 10),
-
-            // Theme Toggle
-            _SettingsTile(
+            SettingsTile(
               icon: Icons.dark_mode_outlined,
               iconColor: AppColors.primary,
               title: 'Dark Mode',
@@ -100,106 +88,64 @@ class SettingsScreen extends ConsumerWidget {
               trailing: Switch(
                 value: themeMode == ThemeMode.dark,
                 activeColor: AppColors.primary,
-                onChanged: (value) {
-                  ref.read(themeProvider.notifier).toggleTheme();
-                },
+                onChanged: (_) => ref
+                    .read(themeProvider.notifier)
+                    .toggleTheme(),
               ),
             ),
-
             const SizedBox(height: 24),
 
-            // Plants Section
             _SectionTitle(title: 'Plants', isDark: isDark),
             const SizedBox(height: 10),
-
-            _SettingsTile(
-              icon: Icons.solar_power_outlined,
-              iconColor: AppColors.helios,
-              title: 'Helios',
-              subtitle: 'Helios Power Ltd.',
-              isDark: isDark,
-              trailing: Icon(
-                Icons.check_circle,
-                color: AppColors.success,
-                size: 20,
-              ),
-            ),
-            _SettingsTile(
-              icon: Icons.solar_power_outlined,
-              iconColor: AppColors.meridian,
-              title: 'Meridian',
-              subtitle: 'Meridian Energy',
-              isDark: isDark,
-              trailing: Icon(
-                Icons.check_circle,
-                color: AppColors.success,
-                size: 20,
-              ),
-            ),
-            _SettingsTile(
-              icon: Icons.solar_power_outlined,
-              iconColor: AppColors.hnds,
-              title: 'HNDS',
-              subtitle: 'HNDS Energy',
-              isDark: isDark,
-              trailing: Icon(
-                Icons.check_circle,
-                color: AppColors.success,
-                size: 20,
-              ),
-            ),
-
+            _PlantsTiles(isDark: isDark),
             const SizedBox(height: 24),
 
-            // Notifications Section
             _SectionTitle(title: 'Notifications', isDark: isDark),
             const SizedBox(height: 10),
-
-            _SettingsTile(
+            SettingsTile(
               icon: Icons.notifications_outlined,
               iconColor: AppColors.hnds,
               title: 'Plant Alerts',
               subtitle: 'Fault and warning notifications',
               isDark: isDark,
               trailing: Switch(
-                value: true,
+                value: settings.plantAlertsEnabled,
                 activeColor: AppColors.primary,
-                onChanged: (value) {},
+                onChanged: (val) =>
+                    _updateSetting('plantAlertsEnabled', val),
               ),
             ),
-            _SettingsTile(
+            SettingsTile(
               icon: Icons.summarize_outlined,
               iconColor: AppColors.meridian,
               title: 'Daily Report Reminder',
               subtitle: 'Remind to submit daily data',
               isDark: isDark,
               trailing: Switch(
-                value: true,
+                value: settings.dailyReminderEnabled,
                 activeColor: AppColors.primary,
-                onChanged: (value) {},
+                onChanged: (val) =>
+                    _updateSetting('dailyReminderEnabled', val),
               ),
             ),
-
             const SizedBox(height: 24),
 
-            // App Section
             _SectionTitle(title: 'App', isDark: isDark),
             const SizedBox(height: 10),
-
-            _SettingsTile(
+            SettingsTile(
               icon: Icons.info_outline,
               iconColor: AppColors.lightTextSecondary,
               title: 'App Version',
               subtitle: 'Solar Plant App v1.0.0',
               isDark: isDark,
-              trailing: null,
             ),
-            _SettingsTile(
+            SettingsTile(
               icon: Icons.privacy_tip_outlined,
               iconColor: AppColors.lightTextSecondary,
               title: 'Privacy Policy',
               subtitle: 'Read our privacy policy',
               isDark: isDark,
+              onTap: () => context.push('/privacy-policy'),
               trailing: Icon(
                 Icons.arrow_forward_ios,
                 size: 14,
@@ -208,56 +154,262 @@ class SettingsScreen extends ConsumerWidget {
                     : AppColors.lightTextSecondary,
               ),
             ),
-
             const SizedBox(height: 24),
 
-            // Logout Button
-            GestureDetector(
-              onTap: () => context.go('/login'),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.error.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppColors.error.withOpacity(0.2),
-                    width: 0.5,
-                  ),
+            _SignOutButton(context: context),
+            const SizedBox(height: 20),
+          ],
+        );
+      }, 
+    ),
+  ),
+);
+  }
+
+  //  Firestore update 
+  void _updateSetting(String field, dynamic value) {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .set({field: value}, SetOptions(merge: true));
+  }
+
+  //  Edit Profile Dialog 
+  void _showEditProfileDialog(
+      BuildContext context, UserSettingsModel settings) {
+    final nameCtrl =
+        TextEditingController(text: settings.name);
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark
+            ? AppColors.darkCardBg
+            : AppColors.lightCardBg,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16)),
+        title: Text('Edit Profile',
+            style: AppTextStyles.headingSmall(context)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameCtrl,
+              style: AppTextStyles.bodyMedium(context),
+              decoration: InputDecoration(
+                labelText: 'Name',
+                labelStyle:
+                    AppTextStyles.caption(context),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.logout,
-                      color: AppColors.error,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      'Sign Out',
-                      style: AppTextStyles.bodyLarge(context).copyWith(
-                        color: AppColors.error,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                      color: AppColors.primary),
                 ),
               ),
             ),
-
-            const SizedBox(height: 20),
           ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel',
+                style: AppTextStyles.bodySmall(context)),
+          ),
+          GestureDetector(
+            onTap: () {
+              final user =
+                  FirebaseAuth.instance.currentUser;
+              if (user != null &&
+                  nameCtrl.text.trim().isNotEmpty) {
+                FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(user.uid)
+                    .set(
+                        {'name': nameCtrl.text.trim()},
+                        SetOptions(merge: true));
+              }
+              Navigator.pop(ctx);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Save',
+                style: AppTextStyles.bodySmall(context)
+                    .copyWith(color: Colors.white),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
+//  Profile Card 
+class _ProfileCard extends StatelessWidget {
+  final UserSettingsModel settings;
+  final bool isDark;
+  final VoidCallback onEdit;
+
+  const _ProfileCard({
+    required this.settings,
+    required this.isDark,
+    required this.onEdit,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color:
+            isDark ? AppColors.darkCardBg : AppColors.lightCardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color:
+              isDark ? AppColors.darkBorder : AppColors.lightBorder,
+          width: 0.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          // Avatar
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Center(
+              child: Text(
+                settings.name.isNotEmpty
+                    ? settings.name[0].toUpperCase()
+                    : 'U',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
+
+          // Info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(settings.name,
+                    style:
+                        AppTextStyles.headingSmall(context)),
+                Text(
+                  settings.role,
+                  style: AppTextStyles.bodySmall(context)
+                      .copyWith(color: AppColors.primary),
+                ),
+                Text(settings.email,
+                    style: AppTextStyles.caption(context)),
+              ],
+            ),
+          ),
+
+          // Edit button
+          IconButton(
+            onPressed: onEdit,
+            icon: Icon(
+              Icons.edit_outlined,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+//  Plants Tiles — from Firestore 
+class _PlantsTiles extends StatelessWidget {
+  final bool isDark;
+  const _PlantsTiles({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('plants')
+          .orderBy('name')
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const SizedBox(
+            height: 40,
+            child: Center(
+              child: CircularProgressIndicator(
+                  color: AppColors.primary,
+                  strokeWidth: 2),
+            ),
+          );
+        }
+
+        return Column(
+          children: snapshot.data!.docs.map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final name = data['name'] ?? doc.id;
+            final hasFault = data['hasFault'] ?? false;
+            final color = Color(
+              int.tryParse(
+                      data['colorHex'].toString()) ??
+                  0xFF4CAF50,
+            );
+
+            return SettingsTile(
+              icon: Icons.solar_power_outlined,
+              iconColor: color,
+              title: name,
+              subtitle: hasFault
+                  ? 'Fault detected'
+                  : 'Operating normally',
+              isDark: isDark,
+              trailing: Icon(
+                hasFault
+                    ? Icons.warning_amber_rounded
+                    : Icons.check_circle,
+                color: hasFault
+                    ? AppColors.warning
+                    : AppColors.success,
+                size: 20,
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+}
+
+//  Section Title 
 class _SectionTitle extends StatelessWidget {
   final String title;
   final bool isDark;
 
-  const _SectionTitle({required this.title, required this.isDark});
+  const _SectionTitle(
+      {required this.title, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -272,67 +424,43 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _SettingsTile extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-  final bool isDark;
-  final Widget? trailing;
-
-  const _SettingsTile({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    required this.isDark,
-    required this.trailing,
-  });
+//  Sign Out Button 
+class _SignOutButton extends StatelessWidget {
+  final BuildContext context;
+  const _SignOutButton({required this.context});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCardBg : AppColors.lightCardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-          width: 0.5,
+    return GestureDetector(
+      onTap: () async {
+        await FirebaseAuth.instance.signOut();
+        if (context.mounted) context.go('/login');
+      },
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.error.withOpacity(0.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.error.withOpacity(0.2),
+            width: 0.5,
+          ),
         ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.logout,
+                color: AppColors.error, size: 20),
+            const SizedBox(width: 10),
+            Text(
+              'Sign Out',
+              style: AppTextStyles.bodyLarge(context).copyWith(
+                color: AppColors.error,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            child: Icon(icon, color: iconColor, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTextStyles.bodyMedium(context).copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.lightTextPrimary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                Text(subtitle, style: AppTextStyles.caption(context)),
-              ],
-            ),
-          ),
-          if (trailing != null) trailing!,
-        ],
+          ],
+        ),
       ),
     );
   }

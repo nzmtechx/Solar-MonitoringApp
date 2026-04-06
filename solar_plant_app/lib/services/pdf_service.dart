@@ -13,7 +13,7 @@ class PdfService {
   String _formatDate(DateTime dt) =>
       DateFormat('dd MMM yyyy').format(dt);
 
-  // ─── Header ───────────────────────────────────────────────────
+  //  Header 
   pw.Widget _buildHeader(
       pw.Font font, String title, String subtitle) {
     return pw.Container(
@@ -68,9 +68,7 @@ class PdfService {
     );
   }
 
-  // ─────────────────────────────────────────────────────────────
   // 1. DAILY DATA SHEET
-  // ─────────────────────────────────────────────────────────────
   Future<File> generateDailyDataSheet(String plantId) async {
     final font = await PdfGoogleFonts.poppinsRegular();
     final fontBold = await PdfGoogleFonts.poppinsBold();
@@ -179,9 +177,7 @@ class PdfService {
     return _saveFile(pdf, '${plantName}_daily_data');
   }
 
-  // ─────────────────────────────────────────────────────────────
   // 2. PLANT STATISTICS
-  // ─────────────────────────────────────────────────────────────
   Future<File> generatePlantStatistics(String plantId) async {
     final font = await PdfGoogleFonts.poppinsRegular();
     final fontBold = await PdfGoogleFonts.poppinsBold();
@@ -287,14 +283,12 @@ class PdfService {
     return _saveFile(pdf, '${plantName}_statistics');
   }
 
-  // ─────────────────────────────────────────────────────────────
   // 3. O&M REPORT — client side filter (no index needed)
-  // ─────────────────────────────────────────────────────────────
   Future<File> generateOmReport(String plantId) async {
     final font = await PdfGoogleFonts.poppinsRegular();
     final fontBold = await PdfGoogleFonts.poppinsBold();
 
-    // Saare tickets fetch karo pehle
+    // All tickets featch
     final snap = await _db
         .collection('om_tickets')
         .orderBy('createdAt', descending: true)
@@ -442,9 +436,7 @@ class PdfService {
     return _saveFile(pdf, 'om_report_$plantId');
   }
 
-  // ─────────────────────────────────────────────────────────────
   // 4. PRODUCTION SUMMARY
-  // ─────────────────────────────────────────────────────────────
   Future<File> generateProductionSummary(String plantId) async {
     final font = await PdfGoogleFonts.poppinsRegular();
     final fontBold = await PdfGoogleFonts.poppinsBold();
@@ -552,9 +544,7 @@ class PdfService {
     return _saveFile(pdf, 'production_summary_$plantId');
   }
 
-  // ─────────────────────────────────────────────────────────────
   // 5. MONTHLY ENERGY
-  // ─────────────────────────────────────────────────────────────
   Future<File> generateMonthlyEnergy(String plantId) async {
     final font = await PdfGoogleFonts.poppinsRegular();
     final fontBold = await PdfGoogleFonts.poppinsBold();
@@ -563,7 +553,7 @@ class PdfService {
         await _db.collection('summary').doc('today').get();
     final data = summarySnap.data() ?? {};
 
-    // Agar specific plant select hai to us plant ki data bhi fetch karo
+    // Specific plant data fetch
     Map<String, dynamic> plantData = {};
     if (plantId != 'all') {
       final plantSnap =
@@ -668,9 +658,7 @@ class PdfService {
     return _saveFile(pdf, 'monthly_energy_$plantId');
   }
 
-  // ─────────────────────────────────────────────────────────────
   // Helpers
-  // ─────────────────────────────────────────────────────────────
   Future<File> _saveFile(pw.Document pdf, String name) async {
     final dir = await getApplicationDocumentsDirectory();
     final dateStr =

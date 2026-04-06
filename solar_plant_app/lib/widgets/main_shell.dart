@@ -1,11 +1,9 @@
-// lib/widgets/main_shell.dart
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/constants/app_colors.dart';
 
-// ─── Nav Item Model (public — reuse ke liye) ──────────────────────
+//  Nav Item Model (public — for reuse) 
 class NavItem {
   final String label;
   final String route;
@@ -20,7 +18,7 @@ class NavItem {
   });
 }
 
-// ─── Reuseable NavBar Widget (public) ─────────────────────────────
+//  Reuseable NavBar Widget (public) 
 class AppNavBar extends StatelessWidget {
   final int currentIndex;
   final List<NavItem> items;
@@ -68,7 +66,7 @@ class AppNavBar extends StatelessWidget {
   }
 }
 
-// ─── Single Nav Item (private) ─────────────────────────────────────
+//  Single Nav Item (private) 
 class _NavBarItem extends StatelessWidget {
   final NavItem item;
   final bool isActive;
@@ -134,7 +132,7 @@ class _NavBarItem extends StatelessWidget {
   }
 }
 
-// ─── Main Shell ────────────────────────────────────────────────────
+//  Main Shell 
 class MainShell extends StatefulWidget {
   final Widget child;
   const MainShell({super.key, required this.child});
