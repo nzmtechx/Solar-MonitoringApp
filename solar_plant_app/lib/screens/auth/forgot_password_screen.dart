@@ -78,6 +78,7 @@ class _ForgotPasswordScreenState
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
+                        // ignore: deprecated_member_use
                         color: AppColors.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),

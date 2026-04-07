@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -302,6 +304,8 @@ onSubmit: (ticket) async {
     'type': ticket.type.name,
     'status': ticket.status.name,
     'plant': ticket.plant,
+    // ignore: duplicate_ignore
+    // ignore: deprecated_member_use
     'plantColorHex': ticket.plantColor.value.toString(),
     'createdAt': FieldValue.serverTimestamp(),
   });

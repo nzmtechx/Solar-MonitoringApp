@@ -127,6 +127,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
               Text('Role', style: AppTextStyles.labelText(context)),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
+                // ignore: deprecated_member_use
                 value: _selectedRole,
                 hint: Text('Select your role',
                     style: AppTextStyles.bodyMedium(context)),

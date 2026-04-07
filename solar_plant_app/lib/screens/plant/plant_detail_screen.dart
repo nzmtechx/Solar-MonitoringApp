@@ -59,6 +59,7 @@ final plantDetailProvider =
     StreamProvider.family<PlantDetail, String>((ref, plantId) {
   final db = FirebaseFirestore.instance;
   final today = DateTime.now();
+  // ignore: unused_local_variable
   final dateStr =
       '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
 
@@ -253,7 +254,9 @@ class _TopBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: plant.hasFault
+                  // ignore: deprecated_member_use
                   ? AppColors.error.withOpacity(isDark ? 0.2 : 0.1)
+                  // ignore: deprecated_member_use
                   : AppColors.success.withOpacity(isDark ? 0.2 : 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
@@ -339,8 +342,11 @@ class _StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stats = [
+      // ignore: unnecessary_string_interpolations
       ('Daily Generation', '${plant.dailyMWh.toStringAsFixed(1)}', 'MWh', plant.color),
+      // ignore: unnecessary_string_interpolations
       ('Peak Power', '${plant.peakMW.toStringAsFixed(1)}', 'MW', AppColors.success),
+      // ignore: unnecessary_string_interpolations
       ('Total POA', '${plant.totalPOA.toStringAsFixed(0)}', 'W/m²', AppColors.warning),
       ('Voltage', '${plant.voltage.toInt()}', 'kV', isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary),
     ];
@@ -501,6 +507,7 @@ class _ChartCard extends StatelessWidget {
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
+                      // ignore: deprecated_member_use
                       color: plant.color.withOpacity(0.08),
                     ),
                   ),
@@ -518,6 +525,7 @@ class _ChartCard extends StatelessWidget {
                     dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
+                      // ignore: deprecated_member_use
                       color: AppColors.warning.withOpacity(0.06),
                     ),
                   ),

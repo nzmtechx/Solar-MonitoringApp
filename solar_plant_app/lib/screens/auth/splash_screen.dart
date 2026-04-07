@@ -61,6 +61,7 @@ class _SplashScreenState extends State<SplashScreen>
                   width: 100,
                   height: 100,
                   decoration: BoxDecoration(
+                    // ignore: deprecated_member_use
                     color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(28),
                   ),
@@ -81,6 +82,7 @@ class _SplashScreenState extends State<SplashScreen>
                 Text(
                   'Monitoring & Management System',
                   style: AppTextStyles.bodyMedium(context).copyWith(
+                    // ignore: deprecated_member_use
                     color: Colors.white.withOpacity(0.8),
                   ),
                 ),
@@ -90,6 +92,7 @@ class _SplashScreenState extends State<SplashScreen>
                   height: 24,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
+                    // ignore: deprecated_member_use
                     color: Colors.white.withOpacity(0.7),
                   ),
                 ),

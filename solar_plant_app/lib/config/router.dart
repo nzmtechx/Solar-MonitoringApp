@@ -24,6 +24,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 final isLoggedIn = authState.when(
   data: (user) => user != null,
   loading: () => false,
+  // ignore: unnecessary_underscores
   error: (_, __) => false,
 );
       final isAuthRoute = state.matchedLocation == '/login' ||

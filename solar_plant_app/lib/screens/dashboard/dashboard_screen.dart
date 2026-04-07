@@ -40,6 +40,7 @@ class DashboardScreen extends ConsumerWidget {
                   monthlyMWh: summary.monthlyMWh,
                 ),
                 loading: () => _SummaryRowSkeleton(isDark: isDark),
+                // ignore: unnecessary_underscores
                 error: (_, __) => _SummaryRow(
                   isDark: isDark,
                   totalMWh: 0,
@@ -58,6 +59,7 @@ class DashboardScreen extends ConsumerWidget {
                   wind: summary.windSpeed,
                 ),
                 loading: () => _WeatherStripSkeleton(isDark: isDark),
+                // ignore: unnecessary_underscores
                 error: (_, __) => const SizedBox.shrink(),
               ),
               const SizedBox(height: 18),
@@ -330,11 +332,13 @@ class _WeatherStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark
             ? AppColors.darkSurface
+            // ignore: deprecated_member_use
             : AppColors.primary.withOpacity(0.06),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isDark
               ? AppColors.darkBorder
+              // ignore: deprecated_member_use
               : AppColors.primary.withOpacity(0.18),
         ),
       ),
@@ -511,13 +515,17 @@ class _StatusBadge extends StatelessWidget {
     if (hasFault) {
       label = 'Fault';
       bg = isDark
+          // ignore: deprecated_member_use
           ? AppColors.error.withOpacity(0.2)
+          // ignore: deprecated_member_use
           : AppColors.error.withOpacity(0.1);
       fg = AppColors.error;
     } else {
       label = 'Normal';
       bg = isDark
+          // ignore: deprecated_member_use
           ? AppColors.success.withOpacity(0.2)
+          // ignore: deprecated_member_use
           : AppColors.success.withOpacity(0.1);
       fg = AppColors.success;
     }

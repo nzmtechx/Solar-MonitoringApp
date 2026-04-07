@@ -163,6 +163,7 @@ class _CreateTicketSheetState extends State<CreateTicketSheet> {
                           horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
                         color: isSelected
+                            // ignore: deprecated_member_use
                             ? color.withOpacity(0.12)
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(10),

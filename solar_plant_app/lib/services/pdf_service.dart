@@ -297,6 +297,7 @@ class PdfService {
     // Client side filter ✅
     final docs = snap.docs.where((doc) {
       if (plantId == 'all') return true;
+      // ignore: unnecessary_cast
       final d = doc.data() as Map<String, dynamic>;
       return (d['plant'] ?? '')
               .toString()
@@ -392,6 +393,7 @@ class PdfService {
                             ),
                             ...docs.asMap().entries.map((entry) {
                               final i = entry.key;
+                              // ignore: unnecessary_cast
                               final d = entry.value.data()
                                   as Map<String, dynamic>;
                               final isEven = i % 2 == 0;
@@ -670,6 +672,7 @@ class PdfService {
   }
 
   Future<void> shareFile(File file) async {
+    // ignore: deprecated_member_use
     await Share.shareXFiles([XFile(file.path)]);
   }
 

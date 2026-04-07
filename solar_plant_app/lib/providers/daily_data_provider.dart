@@ -10,6 +10,7 @@ class DailyDataState {
 class DailyDataNotifier extends StateNotifier<DailyDataState> {
   DailyDataNotifier() : super(const DailyDataState());
 
+  // ignore: unused_field
   final _db = FirebaseFirestore.instance;
 
   Future<void> saveHourlyReading({

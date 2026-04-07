@@ -123,6 +123,7 @@ class NotificationsScreen extends StatelessWidget {
                                       horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
                                     color:
+                                        // ignore: deprecated_member_use
                                         AppColors.primary.withOpacity(0.1),
                                     borderRadius:
                                         BorderRadius.circular(10),

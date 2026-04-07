@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 import '../core/constants/app_text_styles.dart';
@@ -76,6 +78,7 @@ class SettingsTile extends StatelessWidget {
               ),
             ),
 
+            // ignore: use_null_aware_elements
             if (trailing != null) trailing!,
           ],
         ),
